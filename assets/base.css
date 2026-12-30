@@ -176,13 +176,13 @@ main > .shopify-section:last-child > .section--page { padding-bottom: var(--sect
 }
 
 .empty p { margin: 0; }
-.empty .h0 { margin-block-end: 0.16em; }   /* the tight line leaves no room for a p or a g */
 
 /* Type helpers ----------------------------------------------------------- */
 
 .h0 {
   font-size: var(--text-h0);
   line-height: 0.94;
+  padding-block-end: 0.13em;   /* the tight line leaves no room for a p or a g */
 }
 
 .h1 { font-size: var(--text-h1); }
@@ -1453,7 +1453,7 @@ shade-hero { display: block; }
 .shade-hero__text { display: grid; justify-items: start; gap: 0.9rem; }
 .shade-hero__product { margin: 0; font-family: var(--font-body); font-size: var(--text-lg); font-weight: 500; letter-spacing: 0; line-height: 1.3; text-transform: none; }
 /* Short names are set larger, so that every shade fills about the same width. */
-.shade-hero__name { margin: 0; font-size: clamp(3.75rem, calc(min(88vw, 34rem) / max(var(--letters, 8), 5) * 1.85), 8rem); line-height: 0.92; font-family: var(--font-heading); font-weight: var(--font-heading-weight); letter-spacing: var(--heading-tracking); text-wrap: balance; }
+.shade-hero__name { margin: 0; padding-block-end: 0.13em; font-size: clamp(3.75rem, calc(min(88vw, 34rem) / max(var(--letters, 8), 5) * 1.85), 8rem); line-height: 0.92; font-family: var(--font-heading); font-weight: var(--font-heading-weight); letter-spacing: var(--heading-tracking); text-wrap: balance; }
 .shade-hero__note { max-width: 24rem; margin: 0; font-size: var(--text-lg); }
 .shade-hero .button { --color-button-label: var(--over-image-contrast, 20 8 14); }
 .shade-hero .button:not(.button--outline) { color: var(--shade); }
