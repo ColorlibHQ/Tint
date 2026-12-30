@@ -176,6 +176,7 @@ main > .shopify-section:last-child > .section--page { padding-bottom: var(--sect
 }
 
 .empty p { margin: 0; }
+.empty .h0 { margin-block-end: 0.16em; }   /* the tight line leaves no room for a p or a g */
 
 /* Type helpers ----------------------------------------------------------- */
 
