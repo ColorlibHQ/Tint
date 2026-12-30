@@ -1,0 +1,29 @@
+{%- liquid
+  assign product_form_id = 'ProductForm-' | append: product.id
+  assign input_id = 'Quantity-' | append: product.id
+  assign rule = product.selected_or_first_available_variant.quantity_rule
+-%}
+<div class="product__quantity" {{ block.shopify_attributes }}>
+  <label class="variant-option__label" for="{{ input_id }}">{{ 'products.product.quantity' | t }}</label>
+  {% render 'quantity-input',
+    id: input_id,
+    title: product.title,
+    form_id: product_form_id,
+    value: rule.min,
+    min: rule.min,
+    max: rule.max,
+    step: rule.increment
+  %}
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.quantity.name",
+  "settings": [],
+  "presets": [
+    {
+      "name": "t:blocks.quantity.presets.preset__1.name"
+    }
+  ]
+}
+{% endschema %}

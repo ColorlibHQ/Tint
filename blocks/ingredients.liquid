@@ -1,0 +1,71 @@
+{%- comment -%}
+  Key ingredients with their amounts, and the full list behind a tap.
+  custom.key_ingredients is a list of short texts such as "10% Niacinamide: evens out the look of skin tone".
+  custom.ingredients is the full list as text.
+{%- endcomment -%}
+{%- liquid
+  assign key = product.metafields.custom.key_ingredients.value
+  assign full = product.metafields.custom.ingredients
+-%}
+{%- if key != blank or full.value != blank -%}
+  <div class="ingredients" {{ block.shopify_attributes }}>
+    {%- if key != blank -%}
+      <h2 class="ingredients__title h5">{{ block.settings.heading | escape }}</h2>
+      <dl class="ingredients__key">
+        {%- for item in key -%}
+          {%- liquid
+            assign name = item | split: ': ' | first
+            assign prefix = name | append: ': '
+            assign text = item | remove_first: prefix
+            assign amount = name | split: ' ' | first
+            if amount contains '%'
+              assign amount_and_space = amount | append: ' '
+              assign name = name | remove_first: amount_and_space
+            else
+              assign amount = ''
+            endif
+          -%}
+          <div>
+            <dt>{% if amount != '' %}<span class="ingredients__amount">{{ amount | escape }}</span>{% endif %}<span class="ingredients__name">{{ name | escape }}</span></dt>
+            {%- if item contains ': ' -%}<dd>{{ text | escape }}</dd>{%- endif -%}
+          </div>
+        {%- endfor -%}
+      </dl>
+    {%- endif -%}
+    {%- if full.value != blank -%}
+      <details class="accordion">
+        <summary>{{ block.settings.full_label | escape }}{% render 'icon', name: 'plus' %}</summary>
+        <div class="rte ingredients__full">{% render 'metafield-text', field: full %}</div>
+      </details>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.ingredients.name",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:blocks.ingredients.settings.paragraph__1.content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:blocks.ingredients.settings.heading.label",
+      "default": "Key ingredients"
+    },
+    {
+      "type": "text",
+      "id": "full_label",
+      "label": "t:blocks.ingredients.settings.full_label.label",
+      "default": "Full ingredient list"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.ingredients.presets.preset__1.name"
+    }
+  ]
+}
+{% endschema %}

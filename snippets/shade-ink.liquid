@@ -1,0 +1,13 @@
+{%- comment -%}
+  White or near-black as "R G B", whichever is easier to read on a colour.
+  Usage: {% render 'shade-ink', color: value.swatch.color %}
+{%- endcomment -%}
+{%- liquid
+  assign white = '#ffffff' | color_contrast: color
+  assign black = '#14080e' | color_contrast: color
+  if white >= 4.5 or white > black
+    echo '255 255 255'
+  else
+    echo '20 8 14'
+  endif
+-%}

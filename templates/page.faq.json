@@ -1,0 +1,99 @@
+{
+  "sections": {
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "g1": {
+          "type": "group",
+          "settings": {
+            "title": "Shades"
+          }
+        },
+        "q1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I find my shade?",
+            "answer": "<p>Use the shade map. Pick your depth first, then the undertone. If two shades look right, take the warmer one.</p>",
+            "open": true
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "What if I picked the wrong shade?",
+            "answer": "<p>Send us a message within 30 days. We will swap it once for free, even if you opened it.</p>"
+          }
+        },
+        "g2": {
+          "type": "group",
+          "settings": {
+            "title": "Skin"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Can I use the serums together?",
+            "answer": "<p>Use vitamin C in the morning and retinal at night. Niacinamide goes with both.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "Is it safe for sensitive skin?",
+            "answer": "<p>Every product page lists the full ingredients. Try a little on your inner arm first, and wait a day.</p>"
+          }
+        },
+        "q5": {
+          "type": "question",
+          "settings": {
+            "question": "How long does a product last once it is open?",
+            "answer": "<p>Look for “Best within” on the product page. The same number is printed on the pack.</p>"
+          }
+        },
+        "g3": {
+          "type": "group",
+          "settings": {
+            "title": "Delivery and returns"
+          }
+        },
+        "q6": {
+          "type": "question",
+          "settings": {
+            "question": "When will my order arrive?",
+            "answer": "<p>Orders leave us within one working day. Delivery takes two to four days after that.</p>"
+          }
+        },
+        "q7": {
+          "type": "question",
+          "settings": {
+            "question": "Can I send something back?",
+            "answer": "<p>Yes, within 30 days of delivery, opened or not.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "g1",
+        "q1",
+        "q2",
+        "g2",
+        "q3",
+        "q4",
+        "q5",
+        "g3",
+        "q6",
+        "q7"
+      ],
+      "settings": {
+        "heading": "Questions",
+        "heading_size": "h1",
+        "text": "<p>Something missing? Write to us and we will help.</p>",
+        "button_label": "Contact us",
+        "color_scheme": "scheme_1"
+      }
+    }
+  },
+  "order": [
+    "faq"
+  ]
+}

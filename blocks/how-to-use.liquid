@@ -1,0 +1,46 @@
+{%- comment -%} Steps come from the product metafield custom.how_to_use, a list of short texts, or from the block. {%- endcomment -%}
+{%- liquid
+  assign steps = product.metafields.custom.how_to_use.value
+  if steps == blank and block.settings.steps != blank
+    assign steps = block.settings.steps | newline_to_br | strip_newlines | split: '<br />'
+  endif
+-%}
+{%- if steps != blank -%}
+  <details class="accordion" {% if block.settings.open %}open{% endif %} {{ block.shopify_attributes }}>
+    <summary>{{ block.settings.heading | escape }}{% render 'icon', name: 'plus' %}</summary>
+    <ol class="how-to">
+      {%- for step in steps -%}<li>{{ step | strip | escape }}</li>{%- endfor -%}
+    </ol>
+  </details>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.how-to-use.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:blocks.how-to-use.settings.heading.label",
+      "default": "How to use"
+    },
+    {
+      "type": "textarea",
+      "id": "steps",
+      "label": "t:blocks.how-to-use.settings.steps.label",
+      "info": "t:blocks.how-to-use.settings.steps.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "open",
+      "label": "t:blocks.how-to-use.settings.open.label",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.how-to-use.presets.preset__1.name"
+    }
+  ]
+}
+{% endschema %}

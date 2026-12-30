@@ -1,0 +1,237 @@
+{%- comment -%}
+  Lays a whole shade range out as a map: light to deep one way, undertone the other.
+  Depth comes from the swatch colours themselves. Undertones come from the variant
+  metafield custom.undertone; without it the map is a single row.
+{%- endcomment -%}
+{%- liquid
+  assign product = section.settings.product
+  assign shade_option = nil
+  for option in product.options_with_values
+    if option.values.first.swatch
+      assign shade_option = option
+      break
+    endif
+  endfor
+
+  assign undertones = ''
+  assign order = ''
+  for value in shade_option.values
+    assign tone = value.variant.metafields.custom.undertone.value | default: '' | append: '' | strip
+    assign known = undertones | split: '|'
+    unless known contains tone or tone == ''
+      assign undertones = undertones | append: tone | append: '|'
+    endunless
+    assign depth = 1255
+    if value.swatch.color
+      assign brightness = value.swatch.color | color_brightness | round
+      assign depth = 1255 | minus: brightness
+    endif
+    assign order = order | append: depth | append: ':' | append: forloop.index0 | append: '|'
+  endfor
+  assign undertones = undertones | split: '|'
+  assign order = order | split: '|' | sort
+  assign rows = undertones
+  if rows.size == 0
+    assign rows = '-' | split: '|'
+  endif
+  assign row_count = rows.size
+  if product == blank
+    assign row_count = 3
+    assign rows = '' | split: '|'
+  endif
+
+  # The map opens in the middle of the range, on a shade that can be bought.
+  assign chosen = nil
+  assign middle = order.size | divided_by: 2
+  for entry in order offset: middle
+    assign index = entry | split: ':' | last | plus: 0
+    assign value = shade_option.values[index]
+    if value.variant.available
+      assign chosen = value
+      break
+    endif
+  endfor
+  assign variant = chosen.variant | default: product.selected_or_first_available_variant
+  assign form_id = 'ShadeFinder-' | append: section.id
+  assign picture = variant.featured_image | default: product.featured_image
+-%}
+
+<section class="section section--finder color-{{ section.settings.color_scheme }} color-scheme">
+  <shade-finder class="finder" {% if chosen.swatch.color %}style="--shade: {{ chosen.swatch.color }}; --shade-ink: {% render 'shade-ink', color: chosen.swatch.color %};"{% endif %}>
+    <div class="finder__intro page-width">
+      {%- liquid
+        assign tag = 'h2'
+        if template.name == 'page' and section.index == 1
+          assign tag = 'h1'
+        endif
+      -%}
+      <{{ tag }} class="{{ section.settings.heading_size }}">{{ section.settings.heading | escape }}</{{ tag }}>
+      <div class="rte">{{ section.settings.text }}</div>
+    </div>
+
+    <div class="finder__body">
+      <div class="finder__map" style="--rows: {{ row_count }};" role="radiogroup" aria-label="{{ shade_option.name | default: 'Shade' | escape }}">
+        <p class="finder__axis" aria-hidden="true"><span>{{ section.settings.light_label | escape }}</span><span>{{ section.settings.deep_label | escape }}</span></p>
+        {%- for row in rows -%}
+          <div class="finder__row" role="group" {% if undertones.size > 0 %}aria-label="{{ row | escape }}"{% endif %}>
+            {%- if undertones.size > 0 -%}<span class="finder__tone" aria-hidden="true">{{ row | escape }}</span>{%- endif -%}
+            <div class="finder__cells">
+              {%- for entry in order -%}
+                {%- liquid
+                  assign index = entry | split: ':' | last | plus: 0
+                  assign value = shade_option.values[index]
+                  assign tone = value.variant.metafields.custom.undertone.value | default: '' | append: '' | strip
+                  if undertones.size > 0 and tone != row
+                    continue
+                  endif
+                  assign target = value.variant
+                -%}
+                <label class="finder__cell{% unless target.available %} is-sold-out{% endunless %}" title="{{ value.name | escape }}" style="{% render 'swatch-style', swatch: value.swatch %} --cell-ink: {% render 'shade-ink', color: value.swatch.color %};">
+                  <input
+                    type="radio"
+                    name="id"
+                    value="{{ target.id }}"
+                    form="{{ form_id }}"
+                    data-shade
+                    data-name="{{ value.name | escape }}"
+                    data-url="{{ target.url }}"
+                    data-price="{{ target.price | money | strip_html | escape }}"
+                    data-color="{{ value.swatch.color }}"
+                    data-ink="{% render 'shade-ink', color: value.swatch.color %}"
+                    {% if target.featured_image %}data-image="{{ target.featured_image | image_url: width: 1200 }}"{% endif %}
+                    {% if target.metafields.custom.shade_note.value != blank %}data-note="{{ target.metafields.custom.shade_note.value | escape }}"{% endif %}
+                    {% unless target.available %}data-sold-out{% endunless %}
+                    {% if target.id == variant.id %}checked{% endif %}
+                  >
+                  <span class="visually-hidden">{{ value.name }}{% unless target.available %}, {{ 'products.product.sold_out' | t }}{% endunless %}</span>
+                </label>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endfor -%}
+        {%- if product == blank -%}
+          {%- assign example_rows = 'f6d5cc,ecbfae,dfa78d,ca8a6b,ae6d50,8b4f39,66352c,42211f|f2dcc8,e8c8ae,d9ae8a,c69067,ae744f,875638,633a29,3f261d|f3dfb8,e9cd9b,dab077,c69556,ad763d,8a5829,63401c,412914' | split: '|' -%}
+          {%- for example_row in example_rows -%}
+            {%- assign colors = example_row | split: ',' -%}
+            <div class="finder__row" aria-hidden="true">
+              <div class="finder__cells">{%- for color in colors -%}<span class="finder__cell" style="background-color: #{{ color }};"></span>{%- endfor -%}</div>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+        {%- if section.settings.hint != blank -%}
+          <div class="finder__hint rte">{{ section.settings.hint }}</div>
+        {%- endif -%}
+      </div>
+
+      <div class="finder__result">
+        <div class="finder__media">
+          {%- if picture -%}
+            {{ picture | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1200', sizes: '(min-width: 990px) 34vw, 100vw', alt: picture.alt, class: 'finder__picture' }}
+          {%- else -%}
+            {% render 'placeholder', name: 'bottle' %}
+          {%- endif -%}
+        </div>
+        <div class="finder__details">
+          <p class="finder__product">{{ product.title | default: 'Example product' | escape }}</p>
+          <p class="finder__name h2" data-shade-name aria-live="polite">{{ chosen.name | default: 'Shade name' | escape }}</p>
+          <p class="finder__note" data-shade-note data-default="" {% if variant.metafields.custom.shade_note.value == blank %}hidden{% endif %}>{{ variant.metafields.custom.shade_note.value | escape }}</p>
+          <product-form>
+            {%- form 'product', product, id: form_id -%}
+              {%- unless shade_option -%}<input type="hidden" name="id" value="{{ variant.id }}">{%- endunless -%}
+              <div class="button-group">
+                <button type="submit" class="button" data-add-button {% unless variant.available %}disabled{% endunless %}>
+                  <span data-add-button-text>{% if variant.available or product == blank %}{{ 'products.product.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}</span>
+                  <span data-shade-price>{{ variant.price | money }}</span>
+                </button>
+                <a href="{{ variant.url | default: routes.all_products_collection_url }}" class="button button--outline" data-shade-link>{{ section.settings.link_label | default: 'See details' | escape }}</a>
+              </div>
+            {%- endform -%}
+            <p class="form__message form__message--error" data-form-error role="alert" hidden></p>
+          </product-form>
+        </div>
+      </div>
+    </div>
+  </shade-finder>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.shade-finder.name",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:sections.shade-finder.settings.product.label",
+      "info": "t:sections.shade-finder.settings.product.info"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.shade-finder.settings.paragraph__1.content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.shade-finder.settings.heading.label",
+      "default": "Find your shade"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sections.shade-finder.settings.heading_size.label",
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:sections.shade-finder.settings.heading_size.options__1.label"
+        },
+        {
+          "value": "h1",
+          "label": "t:sections.shade-finder.settings.heading_size.options__2.label"
+        }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.shade-finder.settings.text.label",
+      "default": "<p>Lighter to deeper one way, cool to warm the other.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "hint",
+      "label": "t:sections.shade-finder.settings.hint.label",
+      "default": "<p>Look at the veins on your wrist. Blue or purple means cool, green means warm, and a bit of both means neutral.</p>"
+    },
+    {
+      "type": "text",
+      "id": "light_label",
+      "label": "t:sections.shade-finder.settings.light_label.label",
+      "default": "Fair"
+    },
+    {
+      "type": "text",
+      "id": "deep_label",
+      "label": "t:sections.shade-finder.settings.deep_label.label",
+      "default": "Deep"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:sections.shade-finder.settings.link_label.label",
+      "default": "See details"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.shade-finder.settings.color_scheme.label",
+      "default": "scheme_1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shade-finder.presets.preset__1.name"
+    }
+  ]
+}
+{% endschema %}

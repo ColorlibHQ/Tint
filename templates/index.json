@@ -1,0 +1,249 @@
+{
+  "sections": {
+    "shade-hero": {
+      "type": "shade-hero",
+      "settings": {
+        "heading_tag": "h2",
+        "height": "full",
+        "show_add": true,
+        "link_label": "See details",
+        "color_scheme": "scheme_4"
+      }
+    },
+    "best-sellers": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "Best sellers",
+        "heading_size": "h2",
+        "products_to_show": 8,
+        "columns": 4,
+        "columns_mobile": "2",
+        "layout": "carousel",
+        "show_view_all": true,
+        "view_all_label": "All products",
+        "color_scheme": "scheme_1"
+      }
+    },
+    "shade-finder": {
+      "type": "shade-finder",
+      "settings": {
+        "heading": "Find your shade",
+        "heading_size": "h1",
+        "text": "<p>Lighter to deeper one way, cool to warm the other.</p>",
+        "color_scheme": "scheme_1"
+      }
+    },
+    "routine": {
+      "type": "routine",
+      "blocks": {
+        "cleanse": {
+          "type": "step",
+          "settings": {
+            "label": "Cleanse",
+            "text": "<p>Massage onto damp skin, then rinse.</p>",
+            "time": "both"
+          }
+        },
+        "treat": {
+          "type": "step",
+          "settings": {
+            "label": "Treat",
+            "text": "<p>Press two or three drops into clean skin.</p>",
+            "time": "morning"
+          }
+        },
+        "treat-night": {
+          "type": "step",
+          "settings": {
+            "label": "Treat",
+            "text": "<p>Two drops, face and neck. Skip it if your skin feels sore.</p>",
+            "time": "evening"
+          }
+        },
+        "moisturise": {
+          "type": "step",
+          "settings": {
+            "label": "Moisturize",
+            "text": "<p>A pea-sized amount while skin is still a little damp.</p>",
+            "time": "both"
+          }
+        },
+        "protect": {
+          "type": "step",
+          "settings": {
+            "label": "Protect",
+            "text": "<p>Two finger lengths, every morning, all year.</p>",
+            "time": "morning"
+          }
+        },
+        "seal": {
+          "type": "step",
+          "settings": {
+            "label": "Seal",
+            "text": "<p>A thin layer, last thing at night.</p>",
+            "time": "evening"
+          }
+        }
+      },
+      "block_order": [
+        "cleanse",
+        "treat",
+        "treat-night",
+        "moisturise",
+        "protect",
+        "seal"
+      ],
+      "settings": {
+        "heading": "Four minutes, twice a day",
+        "heading_size": "h1",
+        "color_scheme": "scheme_2",
+        "evening_scheme": "scheme_3"
+      }
+    },
+    "collections": {
+      "type": "collection-index",
+      "blocks": {
+        "collection-1": {
+          "type": "collection",
+          "settings": {}
+        },
+        "collection-2": {
+          "type": "collection",
+          "settings": {}
+        },
+        "collection-3": {
+          "type": "collection",
+          "settings": {}
+        },
+        "collection-4": {
+          "type": "collection",
+          "settings": {}
+        },
+        "collection-5": {
+          "type": "collection",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "collection-1",
+        "collection-2",
+        "collection-3",
+        "collection-4",
+        "collection-5"
+      ],
+      "settings": {
+        "heading": "Shop by category",
+        "show_count": true,
+        "color_scheme": "scheme_1"
+      }
+    },
+    "actives": {
+      "type": "actives",
+      "blocks": {
+        "one": {
+          "type": "ingredient",
+          "settings": {
+            "amount": "10%",
+            "name": "Niacinamide",
+            "text": "<p>Vitamin B3. Evens out the look of skin tone.</p>"
+          }
+        },
+        "two": {
+          "type": "ingredient",
+          "settings": {
+            "amount": "15%",
+            "name": "Vitamin C",
+            "text": "<p>For a brighter look in the morning.</p>"
+          }
+        },
+        "three": {
+          "type": "ingredient",
+          "settings": {
+            "amount": "3%",
+            "name": "Ceramides",
+            "text": "<p>Helps skin hold on to water.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "one",
+        "two",
+        "three"
+      ],
+      "settings": {
+        "heading": "What is inside, and how much",
+        "heading_size": "h2",
+        "image_ratio": "landscape",
+        "color_scheme": "scheme_1"
+      }
+    },
+    "compare": {
+      "type": "before-after",
+      "settings": {
+        "heading": "One layer or two",
+        "heading_size": "h2",
+        "text": "<p>Sheer from the first swipe, full color from the second. Drag the handle to compare.</p>",
+        "label_before": "One layer",
+        "label_after": "Two layers",
+        "position": 50,
+        "image_ratio": "landscape",
+        "color_scheme": "scheme_2"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "testimonial-1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Share a short quote from a customer.</p>",
+            "author": "Customer name"
+          }
+        },
+        "testimonial-2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Share a short quote from a customer.</p>",
+            "author": "Customer name"
+          }
+        },
+        "testimonial-3": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Share a short quote from a customer.</p>",
+            "author": "Customer name"
+          }
+        }
+      },
+      "block_order": [
+        "testimonial-1",
+        "testimonial-2",
+        "testimonial-3"
+      ],
+      "settings": {
+        "heading": "What customers say",
+        "heading_size": "h2",
+        "per_row": 3,
+        "color_scheme": "scheme_1"
+      }
+    },
+    "journal": {
+      "type": "blog-posts",
+      "settings": {
+        "heading": "Notes",
+        "color_scheme": "scheme_1"
+      }
+    }
+  },
+  "order": [
+    "shade-hero",
+    "best-sellers",
+    "shade-finder",
+    "routine",
+    "collections",
+    "compare",
+    "actives",
+    "testimonials",
+    "journal"
+  ]
+}

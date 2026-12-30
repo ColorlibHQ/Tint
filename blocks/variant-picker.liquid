@@ -1,0 +1,141 @@
+{%- unless product.has_only_default_variant -%}
+  {%- assign product_form_id = 'ProductForm-' | append: product.id -%}
+  <div class="variant-picker" data-variant-picker data-fragment="variants-{{ block.id }}" {{ block.shopify_attributes }}>
+    {%- for option in product.options_with_values -%}
+      {%- assign option_index = forloop.index -%}
+      <fieldset class="variant-option">
+        <legend class="variant-option__label">
+          {{ option.name }}
+          <span class="variant-option__value" data-option-label>{{ option.selected_value }}</span>
+        </legend>
+
+        {%- liquid
+          assign as_shades = false
+          if block.settings.style == 'shades' and option.values.first.swatch
+            assign as_shades = true
+          endif
+
+          assign tones = ''
+          assign note = ''
+          if as_shades
+            for value in option.values
+              assign tone = value.variant.metafields.custom.undertone.value | default: '' | append: ''
+              assign known = tones | split: '|'
+              unless tone == '' or known contains tone
+                assign tones = tones | append: tone | append: '|'
+              endunless
+              if value.selected
+                assign note = value.variant.metafields.custom.shade_note.value
+              endif
+            endfor
+          endif
+          assign tones = tones | split: '|'
+
+          # Full rows look better than ten shades and two left over.
+          assign half = option.values.size | plus: 1 | divided_by: 2
+          assign per_row = option.values.size | at_least: 6
+          if per_row > 7
+            assign per_row = half | at_most: 8
+          endif
+          assign per_wide_row = option.values.size | at_least: 6
+          if per_wide_row > 12
+            assign per_wide_row = half | at_most: 14
+            if half > 14
+              assign per_wide_row = 12
+            endif
+          endif
+        -%}
+
+        {%- if as_shades and note != blank -%}<p class="variant-option__note">{{ note | escape }}</p>{%- endif -%}
+
+        {%- if tones.size > 1 -%}
+          <shade-filter class="shade-filter" data-key="{{ block.id }}-{{ option_index }}" role="group" aria-label="{{ 'products.shades.undertone' | t }}">
+            <button type="button" data-tone="" aria-pressed="true">{{ 'products.shades.every' | t }}</button>
+            {%- for tone in tones -%}<button type="button" data-tone="{{ tone | escape }}" aria-pressed="false">{{ tone | escape }}</button>{%- endfor -%}
+          </shade-filter>
+        {%- endif -%}
+
+        <div class="variant-option__values{% if as_shades %} variant-option__values--shades{% endif %}" {% if as_shades %}style="--per-row: {{ per_row }}; --per-wide-row: {{ per_wide_row }};"{% endif %}>
+          {%- for value in option.values -%}
+            {%- liquid
+              assign input_id = 'Option-' | append: product.id | append: '-' | append: option_index | append: '-' | append: forloop.index
+              assign is_swatch = false
+              if value.swatch and block.settings.style != 'button'
+                assign is_swatch = true
+              endif
+              assign label_class = ''
+              if as_shades
+                assign label_class = ' variant-option__button--shade'
+              elsif is_swatch
+                assign label_class = ' variant-option__button--swatch'
+              endif
+            -%}
+            <div class="variant-option__item" {% if tones.size > 1 %}data-tone="{{ value.variant.metafields.custom.undertone.value | escape }}"{% endif %}>
+              <input
+                class="variant-option__input"
+                type="radio"
+                id="{{ input_id }}"
+                name="{{ option.name | escape }}-{{ product.id }}"
+                value="{{ value | escape }}"
+                form="{{ product_form_id }}-options"
+                data-option-name="{{ option.name | escape }}"
+                data-option-value-id="{{ value.id }}"
+                {% if value.product_url %}data-product-url="{{ value.product_url }}"{% endif %}
+                {% if value.selected %}checked{% endif %}
+              >
+              <label
+                class="variant-option__button{{ label_class }}{% unless value.available %} variant-option__button--unavailable{% endunless %}"
+                for="{{ input_id }}"
+                {% if is_swatch %}
+                  title="{{ value.name | escape }}"
+                  style="{% render 'swatch-style', swatch: value.swatch %}{% if value.swatch.color %} --shade-ink: {% render 'shade-ink', color: value.swatch.color %};{% endif %}"
+                {% endif %}
+              >
+                <span{% if is_swatch %} class="visually-hidden"{% endif %}>{{ value.name }}</span>
+                {%- unless value.available -%}
+                  <span class="visually-hidden">{{ 'products.product.variant_sold_out_or_unavailable' | t }}</span>
+                {%- endunless -%}
+              </label>
+            </div>
+          {%- endfor -%}
+        </div>
+      </fieldset>
+    {%- endfor -%}
+
+    <script type="application/json" data-selected-variant>{{ product.selected_or_first_available_variant | json }}</script>
+  </div>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "t:blocks.variant-picker.name",
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:blocks.variant-picker.settings.style.label",
+      "options": [
+        {
+          "value": "shades",
+          "label": "t:blocks.variant-picker.settings.style.options__1.label"
+        },
+        {
+          "value": "swatch",
+          "label": "t:blocks.variant-picker.settings.style.options__2.label"
+        },
+        {
+          "value": "button",
+          "label": "t:blocks.variant-picker.settings.style.options__3.label"
+        }
+      ],
+      "default": "shades",
+      "info": "t:blocks.variant-picker.settings.style.info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.variant-picker.presets.preset__1.name"
+    }
+  ]
+}
+{% endschema %}

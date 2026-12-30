@@ -1,0 +1,203 @@
+{%- liquid
+  assign morning = 0
+  assign evening = 0
+  for block in section.blocks
+    if block.settings.time != 'evening'
+      assign morning = morning | plus: 1
+    endif
+    if block.settings.time != 'morning'
+      assign evening = evening | plus: 1
+    endif
+  endfor
+  assign both = false
+  if morning > 0 and evening > 0
+    assign both = true
+  endif
+-%}
+<routine-tabs class="routine color-scheme color-{{ section.settings.color_scheme }}" data-morning="color-{{ section.settings.color_scheme }}" data-evening="color-{{ section.settings.evening_scheme }}">
+  <div class="section page-width">
+    <div class="routine__header">
+      <div class="section-header__text">
+        {%- liquid
+          assign tag = 'h2'
+          assign subtag = 'h3'
+          if template.name == 'page' and section.index == 1
+            assign tag = 'h1'
+            assign subtag = 'h2'
+          endif
+        -%}
+        <{{ tag }} class="{{ section.settings.heading_size }}">{{ section.settings.heading | escape }}</{{ tag }}>
+        {{ section.settings.text }}
+      </div>
+      {%- if both -%}
+        <div class="routine__switch" role="radiogroup" aria-label="{{ section.settings.heading | escape }}">
+          <label><input type="radio" name="routine-{{ section.id }}" value="morning" class="visually-hidden" checked><span>{{ section.settings.morning_label | escape }}</span></label>
+          <label><input type="radio" name="routine-{{ section.id }}" value="evening" class="visually-hidden"><span>{{ section.settings.evening_label | escape }}</span></label>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if morning > 0 -%}
+      <div class="routine__panel" data-routine="morning">
+        {%- if both -%}<{{ subtag }} class="routine__panel-title h3">{{ section.settings.morning_label | escape }}</{{ subtag }}>{%- endif -%}
+        {% render 'routine-steps', blocks: section.blocks, time: 'morning', section_id: section.id, add_label: section.settings.add_label %}
+      </div>
+    {%- endif -%}
+    {%- if evening > 0 -%}
+      <div class="routine__panel" data-routine="evening">
+        {%- if both -%}<{{ subtag }} class="routine__panel-title h3">{{ section.settings.evening_label | escape }}</{{ subtag }}>{%- endif -%}
+        {% render 'routine-steps', blocks: section.blocks, time: 'evening', section_id: section.id, add_label: section.settings.add_label %}
+      </div>
+    {%- endif -%}
+  </div>
+</routine-tabs>
+
+{% schema %}
+{
+  "name": "t:sections.routine.name",
+  "tag": "section",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.routine.settings.heading.label",
+      "default": "Morning and evening"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sections.routine.settings.heading_size.label",
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:sections.routine.settings.heading_size.options__1.label"
+        },
+        {
+          "value": "h1",
+          "label": "t:sections.routine.settings.heading_size.options__2.label"
+        }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.routine.settings.text.label"
+    },
+    {
+      "type": "text",
+      "id": "morning_label",
+      "label": "t:sections.routine.settings.morning_label.label",
+      "default": "Morning"
+    },
+    {
+      "type": "text",
+      "id": "evening_label",
+      "label": "t:sections.routine.settings.evening_label.label",
+      "default": "Evening"
+    },
+    {
+      "type": "text",
+      "id": "add_label",
+      "label": "t:sections.routine.settings.add_label.label",
+      "default": "Add the whole routine"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.routine.settings.color_scheme.label",
+      "default": "scheme_2"
+    },
+    {
+      "type": "color_scheme",
+      "id": "evening_scheme",
+      "label": "t:sections.routine.settings.evening_scheme.label",
+      "default": "scheme_3"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "t:sections.routine.blocks.step.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.routine.blocks.step.settings.label.label",
+          "default": "Cleanse"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.routine.blocks.step.settings.product.label"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:sections.routine.blocks.step.settings.text.label",
+          "default": "<p>Massage onto damp skin, then rinse.</p>"
+        },
+        {
+          "type": "select",
+          "id": "time",
+          "label": "t:sections.routine.blocks.step.settings.time.label",
+          "options": [
+            {
+              "value": "both",
+              "label": "t:sections.routine.blocks.step.settings.time.options__1.label"
+            },
+            {
+              "value": "morning",
+              "label": "t:sections.routine.blocks.step.settings.time.options__2.label"
+            },
+            {
+              "value": "evening",
+              "label": "t:sections.routine.blocks.step.settings.time.options__3.label"
+            }
+          ],
+          "default": "both"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.routine.presets.preset__1.name",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "label": "Cleanse",
+            "time": "both"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "label": "Treat",
+            "text": "<p>Press two or three drops into clean skin.</p>",
+            "time": "both"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "label": "Protect",
+            "text": "<p>Two finger lengths for the face and neck.</p>",
+            "time": "morning"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "label": "Seal",
+            "text": "<p>A thin layer, last thing at night.</p>",
+            "time": "evening"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

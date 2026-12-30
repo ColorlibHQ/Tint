@@ -1,0 +1,223 @@
+{%- comment -%}
+  Usage: {% render 'product-card', product: product, uid: section.id, sizes: '(min-width: 990px) 25vw, 50vw' %}
+{%- endcomment -%}
+{%- liquid
+  case settings.card_image_ratio
+    when 'square'
+      assign ratio_class = 'media--square'
+    when 'portrait'
+      assign ratio_class = 'media--portrait'
+    when 'tall'
+      assign ratio_class = 'media--tall'
+    else
+      assign ratio_class = 'media--adapt'
+  endcase
+
+  assign image_sizes = sizes | default: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+-%}
+
+{%- if product == blank -%}
+  <div class="card">
+    <div class="card__media">
+      <div class="media {{ ratio_class }}">
+        {% render 'placeholder', name: 'lipstick' %}
+      </div>
+    </div>
+    <div class="card__info">
+      <p class="card__title">{{ 'onboarding.product_title' | t }}</p>
+      <div class="price"><span>{{ 1999 | money }}</span></div>
+    </div>
+  </div>
+{%- else -%}
+  {%- liquid
+    # Quick add works from the card when one option is left to choose: the size, for example.
+    # A product with shades and sizes offers the sizes of the shade in its photo, and a product
+    # with nothing but shades has them as a row of bars under the photo.
+    assign choices = 0
+    assign choice_index = 0
+    assign swatch_index = -1
+    for option in product.options_with_values
+      if option.values.size > 1
+        if swatch_index == -1 and option.values.first.swatch
+          assign swatch_index = forloop.index0
+        else
+          assign choices = choices | plus: 1
+          assign choice_index = forloop.index0
+        endif
+      endif
+    endfor
+    assign quick_add = 'none'
+    assign card_color = ''
+    if settings.card_quick_add and product.available
+      assign quick_add = 'link'
+      if product.gift_card? == false and product.requires_selling_plan == false
+        if product.variants.size == 1
+          assign quick_add = 'direct'
+        elsif swatch_index == -1 and choices == 1 and product.variants.size <= 12
+          assign quick_add = 'choices'
+        elsif swatch_index > -1 and choices == 0
+          assign quick_add = 'shades'
+        elsif swatch_index > -1 and choices == 1
+          assign shown_variant = product.featured_image.variants.first | default: product.variants.first
+          assign card_color = shown_variant.options[swatch_index]
+          assign shown = 0
+          assign in_stock = 0
+          for variant in product.variants
+            if variant.options[swatch_index] == card_color
+              assign shown = shown | plus: 1
+              if variant.available
+                assign in_stock = in_stock | plus: 1
+              endif
+            endif
+          endfor
+          if in_stock > 0 and shown <= 12
+            assign quick_add = 'choices'
+          endif
+        endif
+      endif
+    endif
+  -%}
+
+  {%- liquid
+    assign card_form_id = 'Card-' | append: uid | append: '-' | append: product.id
+    assign card_variant = product.selected_or_first_available_variant
+    assign hover_image = card_variant.metafields.custom.texture.value | default: product.metafields.custom.texture.value | default: product.images[1]
+    assign has_bars = false
+    if settings.card_show_swatches and swatch_index > -1 and choices == 0 and product.gift_card? == false
+      assign has_bars = true
+    endif
+  -%}
+  <product-card class="card{% if has_bars %} card--shades{% endif %}">
+    <div class="card__media">
+      <a href="{{ product.url }}" tabindex="-1" aria-hidden="true" class="media {{ ratio_class }}">
+        {%- if product.featured_image -%}
+          {%- assign card_image = product.featured_image -%}
+          {%- if has_bars -%}{%- assign card_image = card_variant.featured_image | default: product.featured_image -%}{%- endif -%}
+          {{
+            card_image
+            | image_url: width: 1200
+            | image_tag:
+              class: 'card__image--primary',
+              loading: 'lazy',
+              widths: '180, 275, 360, 533, 720, 940, 1200',
+              sizes: image_sizes,
+              alt: card_image.alt
+          }}
+          {%- if settings.card_hover_image and hover_image -%}
+            {{
+              hover_image
+              | image_url: width: 1200
+              | image_tag:
+                class: 'card__image--secondary',
+                loading: 'lazy',
+                widths: '180, 275, 360, 533, 720, 940, 1200',
+                sizes: image_sizes,
+                alt: ''
+            }}
+          {%- endif -%}
+        {%- else -%}
+          {% render 'placeholder', name: 'lipstick' %}
+        {%- endif -%}
+      </a>
+
+      <div class="card__badges">
+        {%- if product.available == false -%}
+          <span class="badge badge--sold-out">{{ 'products.product.sold_out_badge' | t }}</span>
+        {%- elsif product.compare_at_price > product.price -%}
+          <span class="badge badge--sale">{{ 'products.product.sale_badge' | t }}</span>
+        {%- endif -%}
+      </div>
+
+      {%- if quick_add == 'link' -%}
+        <a href="{{ product.url }}" class="quick-add__toggle" tabindex="-1" aria-hidden="true">
+          {% render 'icon', name: 'plus' %}
+        </a>
+      {%- elsif quick_add != 'none' -%}
+        <product-form class="quick-add">
+          {%- form 'product', product, id: card_form_id, class: 'quick-add__form' -%}
+            {%- if quick_add == 'shades' -%}
+              {%- unless has_bars -%}<input type="hidden" name="id" value="{{ card_variant.id }}">{%- endunless -%}
+              <button type="submit" class="quick-add__toggle" aria-label="{{ 'products.product.quick_add_for' | t: title: product.title | escape }}">
+                {% render 'icon', name: 'plus' %}
+              </button>
+            {%- elsif quick_add == 'direct' -%}
+              <button
+                type="submit"
+                name="id"
+                value="{{ product.selected_or_first_available_variant.id }}"
+                class="quick-add__toggle"
+                aria-label="{{ 'products.product.quick_add_for' | t: title: product.title | escape }}"
+              >
+                {% render 'icon', name: 'plus' %}
+              </button>
+            {%- else -%}
+              <button
+                type="button"
+                class="quick-add__toggle"
+                data-quick-add-toggle
+                aria-expanded="false"
+                aria-label="{{ 'products.product.quick_add_options' | t: title: product.title | escape }}"
+              >
+                {% render 'icon', name: 'plus' %}
+              </button>
+              <div class="quick-add__choices">
+                {%- for variant in product.variants -%}
+                  {%- if card_color != '' and variant.options[swatch_index] != card_color -%}{%- continue -%}{%- endif -%}
+                  {%- assign choice = variant.options[choice_index] -%}
+                  <button
+                    type="submit"
+                    name="id"
+                    value="{{ variant.id }}"
+                    aria-label="{{ 'products.product.quick_add_variant' | t: title: product.title, variant: variant.title | escape }}"
+                    {% unless variant.available %}disabled{% endunless %}
+                  >
+                    {{- choice | escape -}}
+                  </button>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          {%- endform -%}
+          <p class="quick-add__error" data-form-error role="alert" hidden></p>
+        </product-form>
+      {%- endif -%}
+    </div>
+
+    {%- if has_bars -%}
+      {%- assign shade_option = product.options_with_values[swatch_index] -%}
+      {% render 'shade-strip', option: shade_option, form_id: card_form_id, uid: card_form_id, name: shade_option.name, class: 'shades--card', limit: 12, more_url: product.url %}
+    {%- endif -%}
+
+    <div class="card__info">
+      {%- if settings.card_show_vendor and product.vendor != blank -%}
+        <p class="card__vendor">{{ product.vendor }}</p>
+      {%- endif -%}
+
+      <h3 class="card__title">
+        <a href="{{ product.url }}">{{ product.title | escape }}</a>
+      </h3>
+
+      {%- if has_bars -%}
+        <p class="card__line" data-card-shade>{{ card_variant.options[swatch_index] | escape }}</p>
+      {%- elsif settings.card_line != blank -%}
+        {%- assign card_line = product.metafields.custom[settings.card_line].value -%}
+        {%- if card_line != blank -%}<p class="card__line">{% if card_line.first %}{{ card_line | join: ', ' | escape }}{% else %}{{ card_line | escape }}{% endif %}</p>{%- endif -%}
+      {%- endif -%}
+
+      {% render 'price', product: product %}
+
+      {%- if settings.card_show_rating -%}
+        {% render 'rating', product: product %}
+      {%- endif -%}
+
+      {%- if has_bars == false and settings.card_show_swatches and swatch_index > -1 -%}
+        {%- assign option = product.options_with_values[swatch_index] -%}
+        <div class="card__swatches">
+          {%- for value in option.values limit: 5 -%}
+            <span class="swatch" title="{{ value.name | escape }}" style="{% render 'swatch-style', swatch: value.swatch %}"></span>
+          {%- endfor -%}
+          {%- if option.values.size > 5 -%}<span class="swatch--more">+{{ option.values.size | minus: 5 }}</span>{%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </product-card>
+{%- endif -%}

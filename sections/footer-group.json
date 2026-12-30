@@ -1,0 +1,54 @@
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "newsletter-1": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "New shades by email",
+            "text": "<p>One short email when something new arrives.</p>"
+          }
+        },
+        "menu-1": {
+          "type": "menu",
+          "settings": {
+            "heading": "Shop",
+            "menu": "footer"
+          }
+        },
+        "menu-2": {
+          "type": "menu",
+          "settings": {
+            "heading": "Explore",
+            "menu": "main-menu"
+          }
+        },
+        "text-1": {
+          "type": "text",
+          "settings": {
+            "heading": "Visit",
+            "text": "<p>Add your address and opening hours here.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "newsletter-1",
+        "menu-1",
+        "menu-2",
+        "text-1"
+      ],
+      "settings": {
+        "show_social": true,
+        "show_payment_icons": true,
+        "show_policy_links": true,
+        "color_scheme": "scheme_3"
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

@@ -1,0 +1,65 @@
+{%- comment -%}
+  One half of a routine: the steps for the morning or for the evening.
+  Usage: {% render 'routine-steps', blocks: section.blocks, time: 'morning', section_id: section.id, add_label: section.settings.add_label %}
+{%- endcomment -%}
+{%- liquid
+  assign total = 0
+  assign ready = 0
+-%}
+<ol class="routine__steps" role="list">
+  {%- for block in blocks -%}
+    {%- liquid
+      unless block.settings.time == time or block.settings.time == 'both'
+        continue
+      endunless
+      assign product = block.settings.product
+      assign variant = product.selected_or_first_available_variant
+      if variant.available
+        assign total = total | plus: variant.price
+        assign ready = ready | plus: 1
+      endif
+    -%}
+    <li class="routine__step" {{ block.shopify_attributes }}>
+      <a href="{{ product.url | default: routes.all_products_collection_url }}" class="media media--portrait" tabindex="-1" aria-hidden="true">
+        {%- if product.featured_image -%}
+          {{ product.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '240, 360, 540, 720, 900', sizes: '(min-width: 990px) 22vw, 66vw', alt: '' }}
+        {%- else -%}
+          {% render 'placeholder', name: 'bottle' %}
+        {%- endif -%}
+      </a>
+      <h3 class="routine__label h3">{{ block.settings.label | escape }}</h3>
+      {%- if block.settings.text != blank -%}<div class="routine__how rte">{{ block.settings.text }}</div>{%- endif -%}
+      <p class="routine__product">
+        <a href="{{ product.url | default: routes.all_products_collection_url }}">{{ product.title | default: 'Example product' | escape }}</a>
+        <span>{{ variant.price | default: 2400 | money }}</span>
+      </p>
+    </li>
+  {%- endfor -%}
+</ol>
+
+{%- if ready > 1 -%}
+  <product-form class="routine__buy">
+    <form action="{{ routes.cart_add_url }}" method="post">
+      {%- assign line = 0 -%}
+      {%- for block in blocks -%}
+        {%- liquid
+          unless block.settings.time == time or block.settings.time == 'both'
+            continue
+          endunless
+          assign variant = block.settings.product.selected_or_first_available_variant
+          unless variant.available
+            continue
+          endunless
+        -%}
+        <input type="hidden" name="items[{{ line }}][id]" value="{{ variant.id }}">
+        <input type="hidden" name="items[{{ line }}][quantity]" value="1">
+        {%- assign line = line | plus: 1 -%}
+      {%- endfor -%}
+      <button type="submit" class="button">
+        <span>{{ add_label | default: 'Add the whole routine' | escape }}</span>
+        <span>{{ total | money }}</span>
+      </button>
+    </form>
+    <p class="form__message form__message--error" data-form-error role="alert" hidden></p>
+  </product-form>
+{%- endif -%}

@@ -1,0 +1,66 @@
+<section class="section section--listing color-{{ section.settings.color_scheme }} color-scheme">
+  <header class="listing-header page-width">
+    <h1>{{ 'sections.list_collections.title' | t }}</h1>
+  </header>
+
+  <div class="page-width">
+    <div class="grid grid--columns" style="--columns: 3; --columns-mobile: 2;">
+      {%- for collection in collections -%}
+        <a href="{{ collection.url }}" class="collection-card collection-card--below" data-animate>
+          <span class="media media--{{ section.settings.image_ratio }}">
+            {%- if collection.featured_image -%}
+              {{
+                collection.featured_image
+                | image_url: width: 1200
+                | image_tag: loading: 'lazy', widths: '200, 300, 450, 600, 900, 1200', sizes: '(min-width: 750px) 33vw, 50vw', alt: ''
+              }}
+            {%- else -%}
+              {% render 'placeholder', name: 'shelf' %}
+            {%- endif -%}
+          </span>
+          <span class="collection-card__content">{{ collection.title | escape }}</span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main-list-collections.name",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:sections.main-list-collections.settings.image_ratio.label",
+      "options": [
+        {
+          "value": "square",
+          "label": "t:sections.main-list-collections.settings.image_ratio.options__1.label"
+        },
+        {
+          "value": "portrait",
+          "label": "t:sections.main-list-collections.settings.image_ratio.options__2.label"
+        },
+        {
+          "value": "landscape",
+          "label": "t:sections.main-list-collections.settings.image_ratio.options__3.label"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.main-list-collections.settings.color_scheme.label",
+      "default": "scheme_1"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "list-collections"
+    ]
+  }
+}
+{% endschema %}

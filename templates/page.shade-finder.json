@@ -1,0 +1,51 @@
+{
+  "sections": {
+    "finder": {
+      "type": "shade-finder",
+      "settings": {
+        "heading": "Find your shade",
+        "heading_size": "h1",
+        "color_scheme": "scheme_1"
+      }
+    },
+    "questions": {
+      "type": "faq",
+      "settings": {
+        "heading": "Still not sure?"
+      },
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I tell my undertone?",
+            "answer": "<p>Look at your wrist in daylight. Blue or purple veins mean cool, green means warm. If you cannot decide, you are probably neutral.</p>",
+            "open": true
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "Two shades look right. Which one?",
+            "answer": "<p>Try both on your jaw and look again after an hour. Take the one you can no longer see.</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "What if I get it wrong?",
+            "answer": "<p>Send us a message within 30 days. We will swap it once for free, even if you opened it.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3"
+      ]
+    }
+  },
+  "order": [
+    "finder",
+    "questions"
+  ]
+}

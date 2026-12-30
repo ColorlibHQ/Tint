@@ -1,0 +1,118 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {
+            "size": "h2"
+          }
+        },
+        "price": {
+          "type": "price",
+          "settings": {
+            "show_tax_note": true,
+            "show_installments": true
+          }
+        },
+        "variant-picker": {
+          "type": "variant-picker",
+          "settings": {
+            "style": "shades"
+          }
+        },
+        "quantity": {
+          "type": "quantity",
+          "settings": {}
+        },
+        "buy-buttons": {
+          "type": "buy-buttons",
+          "settings": {
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient": true,
+            "show_pickup_availability": true
+          }
+        },
+        "inventory": {
+          "type": "inventory",
+          "settings": {
+            "threshold": 10
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {}
+        },
+        "shipping": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Shipping and returns",
+            "content": "<p>Free standard shipping on orders over $50. Send back anything within 30 days, opened or not.</p>"
+          }
+        },
+        "purchase-options": {
+          "type": "purchase-options",
+          "settings": {}
+        },
+        "facts": {
+          "type": "product-facts",
+          "settings": {
+            "facts": "Skin type: custom.skin_type\nFinish: custom.finish\nCoverage: custom.coverage\nSize: custom.size\nBest within: custom.period_after_opening"
+          }
+        },
+        "ingredients": {
+          "type": "ingredients",
+          "settings": {}
+        },
+        "how-to-use": {
+          "type": "how-to-use",
+          "settings": {
+            "open": false
+          }
+        },
+        "refill": {
+          "type": "linked-product",
+          "settings": {
+            "label": "Keep the case, buy the refill"
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "description",
+        "variant-picker",
+        "purchase-options",
+        "quantity",
+        "buy-buttons",
+        "inventory",
+        "refill",
+        "facts",
+        "ingredients",
+        "how-to-use",
+        "shipping"
+      ],
+      "settings": {
+        "media_layout": "grid",
+        "media_ratio": "portrait",
+        "sticky_info": true,
+        "color_scheme": "scheme_1"
+      }
+    },
+    "related": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "Goes well with",
+        "heading_size": "h2",
+        "products_to_show": 4,
+        "columns": 4,
+        "color_scheme": "scheme_1"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "related"
+  ]
+}

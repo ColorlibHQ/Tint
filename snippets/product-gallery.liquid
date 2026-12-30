@@ -1,0 +1,49 @@
+{%- comment -%}
+  With twelve shades a gallery of every picture is ten screens long. This one shows the chosen
+  shade's own picture, its swipe (variant metafield custom.texture), then the pictures that
+  belong to no variant. Products without variant pictures show everything.
+  Usage: {% render 'product-gallery', product: product, section: section %}
+{%- endcomment -%}
+{%- liquid
+  assign ratio = section.settings.media_ratio
+  assign variant = product.selected_or_first_available_variant
+  assign featured = variant.featured_media | default: product.featured_media
+  assign owned = '|'
+  if section.settings.one_shade and variant.featured_media
+    assign ids = product.variants | map: 'featured_media' | compact | map: 'id' | uniq | join: '|'
+    assign owned = owned | append: ids | append: '|'
+    for option in product.options_with_values
+      for value in option.values
+        assign owned = owned | append: value.variant.featured_media.id | append: '|'
+      endfor
+    endfor
+    assign texture = variant.metafields.custom.texture.value
+  endif
+  assign total = 1
+  if texture
+    assign total = 2
+  endif
+-%}
+<product-gallery {% if owned != '|' %}data-one-shade{% endif %}>
+  <div
+    class="product__media-scroller product__media-scroller--{{ section.settings.media_layout }}"
+    id="ProductMedia-{{ section.id }}"
+    aria-label="{{ 'products.product.media_gallery' | t }}"
+    role="group"
+  >
+    {% render 'product-media', media: featured, ratio: ratio, first: true, title: product.title %}
+    {%- if texture -%}
+      <div class="media media--{{ ratio }}">
+        {{ texture | image_url: width: 1500 | image_tag: loading: 'lazy', widths: '350, 550, 750, 1100, 1500', sizes: '(min-width: 990px) 30vw, 100vw', alt: texture.alt }}
+      </div>
+    {%- endif -%}
+    {%- for media in product.media -%}
+      {%- assign key = '|' | append: media.id | append: '|' -%}
+      {%- if media.id == featured.id or owned contains key -%}{%- continue -%}{%- endif -%}
+      {%- assign total = total | plus: 1 -%}
+      {% render 'product-media', media: media, ratio: ratio, first: false, title: product.title %}
+    {%- endfor -%}
+  </div>
+
+  <p class="product__media-count" aria-hidden="true" {% if total == 1 %}hidden{% endif %}><span data-gallery-current>1</span> / <span data-gallery-total>{{ total }}</span></p>
+</product-gallery>

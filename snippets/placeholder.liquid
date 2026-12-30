@@ -1,0 +1,18 @@
+{%- comment -%}
+  Simple drawings for a shop that has no pictures yet: lipstick, bottle, jar, swipe, shelf.
+  Usage: {% render 'placeholder', name: 'lipstick' %}
+{%- endcomment -%}
+<svg class="placeholder-svg" viewBox="0 0 300 375" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  {%- case name -%}
+    {%- when 'bottle' -%}
+      <rect x="128" y="86" width="44" height="58" rx="5" opacity=".55"/><rect x="104" y="150" width="92" height="140" rx="14"/>
+    {%- when 'jar' -%}
+      <rect x="88" y="170" width="124" height="38" rx="8" opacity=".55"/><rect x="92" y="213" width="116" height="74" rx="16"/>
+    {%- when 'swipe' -%}
+      <path d="M62 232c-14-26 6-49 42-62 45-17 96-31 124-20 22 9 17 33-3 46-36 23-79 35-112 51-20 10-41 6-51-15Z"/>
+    {%- when 'shelf' -%}
+      <rect x="44" y="205" width="52" height="82" rx="8"/><path d="M57 200v-40l26-16v56z" opacity=".55"/><rect x="118" y="176" width="64" height="111" rx="11"/><rect x="135" y="128" width="30" height="43" rx="4" opacity=".55"/><rect x="202" y="226" width="62" height="61" rx="12"/><rect x="200" y="199" width="66" height="23" rx="5" opacity=".55"/>
+    {%- else -%}
+      <rect x="92" y="198" width="58" height="92" rx="8"/><rect x="98" y="170" width="46" height="24" rx="3" opacity=".4"/><path d="M105 166v-46c0-14 17-33 28-33 4 0 5 3 5 8v71z" opacity=".55"/><rect x="164" y="188" width="54" height="102" rx="8" opacity=".8"/>
+  {%- endcase -%}
+</svg>

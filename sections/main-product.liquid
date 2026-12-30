@@ -1,0 +1,151 @@
+
+<section class="section section--product color-{{ section.settings.color_scheme }} color-scheme">
+  <s-view-event view-event-trigger="connect" view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}"></s-view-event>
+
+  <div class="product page-width">
+    <div class="product__media">
+      {%- if product.media.size > 0 -%}
+        {% render 'product-gallery', product: product, section: section %}
+      {%- else -%}
+        <div class="media media--portrait">
+          {% render 'placeholder', name: 'lipstick' %}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="product__info{% if section.settings.sticky_info %} product__info--sticky{% endif %}">
+      <product-info
+        data-url="{{ product.url }}"
+        data-section="{{ section.id }}"
+        data-product-id="{{ product.id }}"
+        data-product-title="{{ product.title | escape }}"
+        data-product-handle="{{ product.handle }}"
+      >
+        {% content_for 'blocks' %}
+      </product-info>
+    </div>
+  </div>
+</section>
+
+{% render 'product-schema', product: product %}
+
+{% schema %}
+{
+  "name": "t:sections.main-product.name",
+  "tag": "div",
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "media_layout",
+      "label": "t:sections.main-product.settings.media_layout.label",
+      "options": [
+        {
+          "value": "stacked",
+          "label": "t:sections.main-product.settings.media_layout.options__1.label"
+        },
+        {
+          "value": "grid",
+          "label": "t:sections.main-product.settings.media_layout.options__2.label"
+        }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "t:sections.main-product.settings.media_ratio.label",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:sections.main-product.settings.media_ratio.options__1.label"
+        },
+        {
+          "value": "square",
+          "label": "t:sections.main-product.settings.media_ratio.options__2.label"
+        },
+        {
+          "value": "portrait",
+          "label": "t:sections.main-product.settings.media_ratio.options__3.label"
+        },
+        {
+          "value": "tall",
+          "label": "t:sections.main-product.settings.media_ratio.options__4.label"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "checkbox",
+      "id": "one_shade",
+      "label": "t:sections.main-product.settings.one_shade.label",
+      "info": "t:sections.main-product.settings.one_shade.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_info",
+      "label": "t:sections.main-product.settings.sticky_info.label",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.main-product.settings.color_scheme.label",
+      "default": "scheme_1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.main-product.presets.preset__1.name",
+      "blocks": [
+        {
+          "type": "vendor"
+        },
+        {
+          "type": "title"
+        },
+        {
+          "type": "price"
+        },
+        {
+          "type": "variant-picker"
+        },
+        {
+          "type": "purchase-options"
+        },
+        {
+          "type": "quantity"
+        },
+        {
+          "type": "buy-buttons"
+        },
+        {
+          "type": "inventory"
+        },
+        {
+          "type": "description"
+        },
+        {
+          "type": "accordion",
+          "settings": {
+            "heading": "Shipping and returns"
+          }
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  }
+}
+{% endschema %}

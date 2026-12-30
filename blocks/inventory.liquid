@@ -1,0 +1,38 @@
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign state = 'out'
+  assign label = 'products.product.inventory_out_of_stock' | t
+  if variant.available
+    assign state = 'in'
+    assign label = 'products.product.inventory_in_stock' | t
+    if variant.inventory_management != nil and variant.inventory_quantity > 0 and variant.inventory_quantity <= block.settings.threshold
+      assign state = 'low'
+      assign label = 'products.product.inventory_low' | t: count: variant.inventory_quantity
+    endif
+  endif
+-%}
+<div class="product__inventory" data-fragment="inventory-{{ block.id }}" {{ block.shopify_attributes }}>
+  <p class="inventory inventory--{{ state }}">{{ label }}</p>
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.inventory.name",
+  "settings": [
+    {
+      "type": "range",
+      "id": "threshold",
+      "min": 1,
+      "max": 25,
+      "step": 1,
+      "label": "t:blocks.inventory.settings.threshold.label",
+      "default": 10
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.inventory.presets.preset__1.name"
+    }
+  ]
+}
+{% endschema %}

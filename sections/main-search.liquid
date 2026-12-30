@@ -1,0 +1,74 @@
+{%- paginate search.results by 24 -%}
+  <section class="section section--listing color-{{ section.settings.color_scheme }} color-scheme">
+    <header class="listing-header page-width">
+      <h1>{{ 'templates.search.heading' | t }}</h1>
+      <div class="listing-header__search">
+        {% render 'search-form', id: 'MainSearch' %}
+        {%- if search.performed -%}
+          <p class="listing-header__count">
+            {%- if search.results_count > 0 -%}
+              {{ 'general.search.results_count' | t: count: search.results_count }}
+            {%- else -%}
+              {{ 'general.search.no_results' | t: terms: search.terms | escape }}
+            {%- endif -%}
+          </p>
+        {%- endif -%}
+      </div>
+    </header>
+
+    {%- if search.performed and search.results_count > 0 -%}
+      <h2 class="visually-hidden">{{ 'general.accessibility.results' | t }}</h2>
+      <div class="grid grid--products" style="--columns: 4; --columns-mobile: 2;">
+        {%- for item in search.results -%}
+          <div data-animate>
+            {%- case item.object_type -%}
+              {%- when 'product' -%}
+                {% render 'product-card', product: item, uid: section.id %}
+              {%- when 'article' -%}
+                <article class="card">
+                  {%- if item.image -%}
+                    <a href="{{ item.url }}" class="media media--portrait" tabindex="-1" aria-hidden="true">
+                      {{ item.image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '200, 400, 600, 800', sizes: '(min-width: 990px) 25vw, 50vw', alt: item.image.alt }}
+                    </a>
+                  {%- endif -%}
+                  <div class="card__info">
+                    <h3 class="card__title"><a href="{{ item.url }}">{{ item.title | escape }}</a></h3>
+                    <p class="card__vendor">{{ item.published_at | date: format: 'date' }}</p>
+                  </div>
+                </article>
+              {%- when 'page' -%}
+                <div class="card">
+                  <div class="card__info">
+                    <h3 class="card__title"><a href="{{ item.url }}">{{ item.title | escape }}</a></h3>
+                    <p class="card__vendor">{{ item.content | strip_html | truncatewords: 25 }}</p>
+                  </div>
+                </div>
+            {%- endcase -%}
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {% render 'pagination', paginate: paginate %}
+    {%- endif -%}
+  </section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "t:sections.main-search.name",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.main-search.settings.color_scheme.label",
+      "default": "scheme_1"
+    }
+  ],
+  "enabled_on": {
+    "templates": [
+      "search"
+    ]
+  }
+}
+{% endschema %}

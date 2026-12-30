@@ -1,0 +1,51 @@
+{%- comment -%} Short facts under the price. Each line of the setting is "Label: metafield key", and empty metafields are skipped. {%- endcomment -%}
+{%- liquid
+  assign rows = block.settings.facts | newline_to_br | strip_newlines | split: '<br />'
+  assign free_from = product.metafields.custom.free_from.value
+-%}
+{%- capture facts -%}
+  {%- for row in rows -%}
+    {%- liquid
+      assign label = row | split: ':' | first | strip
+      assign key = row | split: ':' | last | strip | remove_first: 'custom.'
+      assign fact = product.metafields.custom[key].value
+    -%}
+    {%- if fact != blank -%}
+      <div><dt>{{ label | escape }}</dt><dd>{% if fact.first %}{{ fact | join: ', ' | escape }}{% else %}{{ fact | escape }}{% endif %}</dd></div>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if facts != blank or free_from != blank -%}
+  <div class="facts" {{ block.shopify_attributes }}>
+    {%- if facts != blank -%}<dl class="facts__list">{{ facts }}</dl>{%- endif -%}
+    {%- if free_from != blank -%}
+      <ul class="facts__claims" role="list">
+        {%- for claim in free_from -%}<li>{% render 'icon', name: 'check' %}{{ claim | escape }}</li>{%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product-facts.name",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "facts",
+      "label": "t:blocks.product-facts.settings.facts.label",
+      "default": "Skin type: custom.skin_type\nFinish: custom.finish\nLasts: custom.period_after_opening",
+      "info": "t:blocks.product-facts.settings.facts.info"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:blocks.product-facts.settings.paragraph__1.content"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.product-facts.presets.preset__1.name"
+    }
+  ]
+}
+{% endschema %}

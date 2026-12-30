@@ -1,0 +1,52 @@
+{%- comment -%}
+  A row of bars, one for each shade. They are ordinary radio buttons that send the
+  variant with the form, so choosing a shade works without JavaScript as well.
+  `option` is the product option whose values have a colour, `name` the group name
+  read out by screen readers, `form_id` the form that adds the product to the cart.
+
+  Usage: {% render 'shade-strip', option: option, form_id: form_id, uid: section.id, name: option.name, limit: 40 %}
+{%- endcomment -%}
+{%- assign max = limit | default: 250 -%}
+<div class="shades{% if class %} {{ class }}{% endif %}" role="radiogroup" aria-label="{{ name | escape }}">
+  {%- for value in option.values limit: max -%}
+    {%- assign variant = value.variant -%}
+    {%- if variant -%}
+      <label class="shade{% unless variant.available %} shade--sold-out{% endunless %}" title="{{ value.name | escape }}" style="{% render 'swatch-style', swatch: value.swatch %}">
+        <input
+          type="radio"
+          name="id"
+          value="{{ variant.id }}"
+          id="Shade-{{ uid }}-{{ forloop.index }}"
+          form="{{ form_id }}"
+          data-shade
+          data-name="{{ value.name | escape }}"
+          data-url="{{ variant.url }}"
+          data-price="{{ variant.price | money | strip_html | escape }}"
+          {%- if value.swatch.color %} data-color="{{ value.swatch.color }}" data-ink="{% render 'shade-ink', color: value.swatch.color %}"{% endif %}
+          {%- if variant.featured_image %} data-image="{{ variant.featured_image | image_url: width: 1200 }}"{% endif %}
+          {%- if variant.metafields.custom.texture.value %} data-texture="{{ variant.metafields.custom.texture.value | image_url: width: 900 }}"{% endif %}
+          {% if variant.metafields.custom.shade_note.value != blank %}data-note="{{ variant.metafields.custom.shade_note.value | escape }}"{% endif %}
+          {% unless variant.available %}data-sold-out{% endunless %}
+          {% if value.selected %}checked{% endif %}
+        >
+        <span class="visually-hidden">
+          {{ value.name }}
+          {%- unless variant.available %}, {{ 'products.product.sold_out' | t }}{% endunless -%}
+        </span>
+      </label>
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if more_url -%}
+    {%- comment -%} Small cards show six or nine bars (base.css), so each size has its own count. {%- endcomment -%}
+    {%- assign cuts = '6,9' | split: ',' -%}
+    {%- for cut in cuts -%}
+      {%- assign fits = cut | plus: 0 -%}
+      {%- if option.values.size > fits -%}
+        <a href="{{ more_url }}" class="shades__more shades__more--{{ fits }}" aria-label="{{ 'products.shades.all' | t: count: option.values.size | escape }}">+{{ option.values.size | minus: fits }}</a>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if option.values.size > max -%}
+      <a href="{{ more_url }}" class="shades__more" aria-label="{{ 'products.shades.all' | t: count: option.values.size | escape }}">+{{ option.values.size | minus: max }}</a>
+    {%- endif -%}
+  {%- endif -%}
+</div>

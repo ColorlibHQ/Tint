@@ -1,0 +1,37 @@
+{%- comment -%} Points at one other product: a refill, a full size or the brush that goes with it. {%- endcomment -%}
+{%- assign linked = product.metafields.custom.refill.value | default: block.settings.product -%}
+{%- if linked != blank and linked.id != product.id -%}
+  {%- assign variant = linked.selected_or_first_available_variant -%}
+  <a href="{{ linked.url }}" class="linked-product" {{ block.shopify_attributes }}>
+    {%- if linked.featured_image -%}
+      <span class="media media--square">{{ linked.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '80, 160, 240', sizes: '4.5rem', alt: '' }}</span>
+    {%- endif -%}
+    <span class="linked-product__text"><span>{{ block.settings.label | escape }}</span><strong>{{ linked.title | escape }}</strong></span>
+    <span>{{ variant.price | money }}</span>
+  </a>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.linked-product.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:blocks.linked-product.settings.label.label",
+      "default": "Keep the case, buy the refill"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:blocks.linked-product.settings.product.label",
+      "info": "t:blocks.linked-product.settings.product.info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.linked-product.presets.preset__1.name"
+    }
+  ]
+}
+{% endschema %}

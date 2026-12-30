@@ -1,0 +1,43 @@
+<cart-drawer>
+  <dialog class="drawer color-scheme" id="CartDrawer" aria-label="{{ 'sections.cart.title' | t }}">
+    <s-view-event view-event-trigger="dialog" view-event-payload="{{ cart | standard_event_data: 'view', context: 'dialog' | escape }}"></s-view-event>
+
+    <div class="drawer__inner">
+      <header class="drawer__header">
+        <h2 class="drawer__title">{{ 'sections.cart.title' | t }}</h2>
+        <button type="button" class="icon-button" data-drawer-close aria-label="{{ 'general.accessibility.close' | t }}">
+          {% render 'icon', name: 'close' %}
+        </button>
+      </header>
+
+      <div class="drawer__body">
+        {%- if cart.item_count == 0 -%}
+          <div class="empty">
+            <p class="h4">{{ 'sections.cart.empty' | t }}</p>
+            <p>{{ 'sections.cart.empty_subtext' | t }}</p>
+            <a href="{{ routes.all_products_collection_url }}" class="button">{{ 'general.continue_shopping' | t }}</a>
+          </div>
+        {%- else -%}
+          {% render 'cart-items', context: 'drawer' %}
+        {%- endif -%}
+      </div>
+
+      {%- if cart.item_count > 0 -%}
+        <footer class="drawer__footer">
+          {% render 'cart-summary', context: 'drawer', form_id: 'CartDrawerForm' %}
+          <form action="{{ routes.cart_url }}" method="post" id="CartDrawerForm" class="drawer__buttons" novalidate>
+            <button type="submit" name="checkout" class="button button--full">{{ 'sections.cart.checkout' | t }}</button>
+            <a href="{{ routes.cart_url }}" class="button button--outline button--full">{{ 'sections.cart.view_cart' | t }}</a>
+          </form>
+        </footer>
+      {%- endif -%}
+    </div>
+  </dialog>
+</cart-drawer>
+
+{% schema %}
+{
+  "name": "t:sections.cart-drawer.name",
+  "settings": []
+}
+{% endschema %}

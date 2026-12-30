@@ -1,0 +1,75 @@
+{
+  "sections": {
+    "routine": {
+      "type": "routine",
+      "blocks": {
+        "cleanse": {
+          "type": "step",
+          "settings": {
+            "label": "Cleanse",
+            "text": "<p>Massage onto damp skin, then rinse.</p>",
+            "time": "both"
+          }
+        },
+        "treat": {
+          "type": "step",
+          "settings": {
+            "label": "Treat",
+            "text": "<p>Press two or three drops into clean skin.</p>",
+            "time": "morning"
+          }
+        },
+        "treat-night": {
+          "type": "step",
+          "settings": {
+            "label": "Treat",
+            "text": "<p>Two drops, face and neck. Skip it if your skin feels sore.</p>",
+            "time": "evening"
+          }
+        },
+        "moisturise": {
+          "type": "step",
+          "settings": {
+            "label": "Moisturize",
+            "text": "<p>A pea-sized amount while skin is still a little damp.</p>",
+            "time": "both"
+          }
+        },
+        "protect": {
+          "type": "step",
+          "settings": {
+            "label": "Protect",
+            "text": "<p>Two finger lengths, every morning, all year.</p>",
+            "time": "morning"
+          }
+        },
+        "seal": {
+          "type": "step",
+          "settings": {
+            "label": "Seal",
+            "text": "<p>A thin layer, last thing at night.</p>",
+            "time": "evening"
+          }
+        }
+      },
+      "block_order": [
+        "cleanse",
+        "treat",
+        "treat-night",
+        "moisturise",
+        "protect",
+        "seal"
+      ],
+      "settings": {
+        "heading": "Build a routine",
+        "color_scheme": "scheme_2",
+        "evening_scheme": "scheme_3",
+        "heading_size": "h1",
+        "text": "<p>Four steps in the morning, four at night. Add them all at once, or start with one.</p>"
+      }
+    }
+  },
+  "order": [
+    "routine"
+  ]
+}

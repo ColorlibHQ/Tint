@@ -1,0 +1,156 @@
+{%- comment -%}
+  Filtering and sorting. A plain GET form without JavaScript; <facet-filters> in
+  assets/theme.js updates the parts marked data-facets-part in place.
+  Usage: {% render 'facets', results: collection, filtering: true, sorting: true %}
+{%- endcomment -%}
+{%- liquid
+  assign sort_by = results.sort_by | default: results.default_sort_by
+  assign total = results.products_count | default: results.results_count
+  assign active_count = 0
+  for filter in results.filters
+    assign active_count = active_count | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign active_count = active_count | plus: 1
+      endif
+    endif
+  endfor
+  assign clear_url = results.url | append: '?sort_by=' | append: sort_by
+-%}
+
+<facet-filters>
+  <p class="visually-hidden" role="status" data-facets-status></p>
+  <div class="facets page-width" data-facets-part="bar">
+    {%- if filtering and results.filters.size > 0 -%}
+      <button type="button" class="facets__toggle" id="FacetToggle" data-drawer-open="FacetDrawer">
+        {% render 'icon', name: 'filter' %}
+        {{ 'general.filters.filter_by_label' | t }}
+        {%- if active_count > 0 -%}
+          <span class="facets__active-count">{{ active_count }}</span>
+        {%- endif -%}
+      </button>
+    {%- endif -%}
+
+    <p class="facets__total">{{ 'general.filters.product_count' | t: count: total }}</p>
+
+    {%- if sorting -%}
+      <div class="facets__sort">
+        <label for="SortBy">{{ 'general.filters.sort_by_label' | t }}</label>
+        <select name="sort_by" id="SortBy" form="FacetForm">
+          {%- for option in results.sort_options -%}
+            <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name | escape }}</option>
+          {%- endfor -%}
+        </select>
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="facets__active page-width" data-facets-part="active">
+    {%- if active_count > 0 -%}
+      {%- for filter in results.filters -%}
+        {%- if filter.type == 'price_range' -%}
+          {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+            <a href="{{ filter.url_to_remove }}" class="facet-pill" data-facet-link>
+              {{ filter.min_value.value | default: 0 | money }}&ndash;{{ filter.max_value.value | default: filter.range_max | money }}
+              {% render 'icon', name: 'close' %}
+              <span class="visually-hidden">{{ 'general.filters.remove' | t }}</span>
+            </a>
+          {%- endif -%}
+        {%- else -%}
+          {%- for value in filter.active_values -%}
+            <a href="{{ value.url_to_remove }}" class="facet-pill" data-facet-link>
+              {{ value.label | escape }}
+              {% render 'icon', name: 'close' %}
+              <span class="visually-hidden">{{ 'general.filters.remove' | t }}</span>
+            </a>
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endfor -%}
+      <a href="{{ clear_url }}" class="text-link" data-facet-link>{{ 'general.filters.clear_all' | t }}</a>
+    {%- endif -%}
+  </div>
+
+  <dialog class="drawer drawer--left color-scheme" id="FacetDrawer" aria-labelledby="FacetDrawerTitle">
+    <form class="drawer__inner" id="FacetForm" action="{{ results.url }}">
+      <header class="drawer__header">
+        <h2 class="drawer__title" id="FacetDrawerTitle">{{ 'general.filters.filter_by_label' | t }}</h2>
+        <button type="button" class="icon-button" data-drawer-close aria-label="{{ 'general.accessibility.close' | t }}">
+          {% render 'icon', name: 'close' %}
+        </button>
+      </header>
+
+      <div class="drawer__body" data-facets-part="filters">
+        {%- for filter in results.filters -%}
+          <details data-facet="{{ filter.param_name }}" class="accordion" {% if filter.active_values.size > 0 or forloop.first %}open{% endif %}>
+            <summary>
+              <span>
+                {{ filter.label | escape }}
+                {%- if filter.active_values.size > 0 %} <span class="facets__active-count">{{ filter.active_values.size }}</span>{% endif -%}
+              </span>
+              {% render 'icon', name: 'plus' %}
+            </summary>
+
+            {%- if filter.type == 'price_range' -%}
+              <div class="facet-price">
+                <div class="field">
+                  <label class="field__label" for="Filter-Price-Min">{{ 'general.filters.from' | t }}</label>
+                  <input
+                    id="Filter-Price-Min"
+                    type="number"
+                    name="{{ filter.min_value.param_name }}"
+                    {% if filter.min_value.value != nil %}value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"{% endif %}
+                    placeholder="0"
+                    min="0"
+                    step="any"
+                  >
+                </div>
+                <div class="field">
+                  <label class="field__label" for="Filter-Price-Max">{{ 'general.filters.to' | t }}</label>
+                  <input
+                    id="Filter-Price-Max"
+                    type="number"
+                    name="{{ filter.max_value.param_name }}"
+                    {% if filter.max_value.value != nil %}value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"{% endif %}
+                    placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+                    min="0"
+                    step="any"
+                  >
+                </div>
+              </div>
+            {%- else -%}
+              <ul class="facet-list" role="list">
+                {%- for value in filter.values -%}
+                  {%- assign facet_id = 'Filter-' | append: filter.param_name | append: '-' | append: forloop.index -%}
+                  <li>
+                    <label class="checkbox{% if value.count == 0 and value.active == false %} checkbox--disabled{% endif %}" for="{{ facet_id }}">
+                      <input
+                        type="checkbox"
+                        id="{{ facet_id }}"
+                        name="{{ value.param_name }}"
+                        value="{{ value.value }}"
+                        {% if value.active %}checked{% endif %}
+                        {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                      >
+                      {%- if value.swatch -%}
+                        <span class="swatch" style="{% render 'swatch-style', swatch: value.swatch %}"></span>
+                      {%- endif -%}
+                      <span>{{ value.label | escape }}</span>
+                      <span class="facet-list__count">{{ value.count }}</span>
+                    </label>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </details>
+        {%- endfor -%}
+      </div>
+
+      <footer class="drawer__footer facets__footer" data-facets-part="footer">
+        <a href="{{ clear_url }}" class="button button--outline" data-facet-link>{{ 'general.filters.clear' | t }}</a>
+        <button type="submit" class="button" data-drawer-close>
+          {{ 'general.filters.show_count' | t: count: total }}
+        </button>
+      </footer>
+    </form>
+  </dialog>
+</facet-filters>
