@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://preview.colorlib.com/theme/tint-shopify/"><strong>Live preview</strong></a> ·
   <a href="https://downloads.colorlib.com/theme/tint-shopify-theme.zip"><strong>Download the theme</strong></a> ·
-  <a href="https://colorlib.com/wp/themes/tint-shopify-beauty-theme/"><strong>Theme page &amp; FAQ</strong></a>
+  <a href="https://colorlib.com/wp/themes/tint-free-shopify-beauty-theme/"><strong>Theme page &amp; FAQ</strong></a>
 </p>
 
 <p align="center">

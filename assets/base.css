@@ -1230,7 +1230,8 @@ product-gallery { position: relative; display: block; margin-inline: calc(var(--
   .product__media-scroller--grid > .media:nth-child(3):last-child:not(.media--adapt) { aspect-ratio: 5 / 4; }
   .product__media-scroller > .media { border-radius: var(--radius-media); }
   .product__media-count { display: none; }
-  .product__info--sticky { position: sticky; top: calc(var(--header-height, 0px) + 1.75rem); }
+  /* The shorter column follows the longer one. One that is taller than the window shows its end before it stops. */
+  .product:has(> .product__info--sticky) > * { position: sticky; top: min(calc(var(--header-height, 0px) + 1.75rem), calc(100vh - var(--own-height, 0px) - 1.75rem)); }
 }
 
 product-info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }

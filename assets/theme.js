@@ -653,6 +653,12 @@ class ProductGallery extends HTMLElement {
     // A strip that scrolls has to be reachable with the keyboard; the desktop grid must not be a tab stop.
     this.resizer = new ResizeObserver(() => this.setTabStop());
     this.resizer.observe(this.scroller);
+
+    // Both columns of the page tell the stylesheet how tall they are, so the shorter one can follow.
+    this.columns = new ResizeObserver((entries) =>
+      entries.forEach(({ target }) => target.style.setProperty('--own-height', `${target.offsetHeight}px`))
+    );
+    Array.from(this.closest('.product')?.children || []).forEach((column) => this.columns.observe(column));
   }
 
   watch() {
@@ -668,6 +674,7 @@ class ProductGallery extends HTMLElement {
   disconnectedCallback() {
     this.observer?.disconnect();
     this.resizer?.disconnect();
+    this.columns?.disconnect();
   }
 
   // Another shade, another set of pictures. The old ones stay until the first new one can be shown.
