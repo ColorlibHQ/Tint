@@ -185,7 +185,7 @@
         "type": "range",
         "id": "radius_base",
         "min": 0,
-        "max": 24,
+        "max": 40,
         "step": 2,
         "unit": "px",
         "label": "t:settings_schema.layout.settings.radius_base.label",

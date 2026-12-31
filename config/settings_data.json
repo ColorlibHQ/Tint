@@ -233,7 +233,7 @@
       "spacing_sections": 0,
       "radius_base": 40,
       "radius_media": 20,
-      "card_image_ratio": "square",
+      "card_image_ratio": "portrait",
       "card_hover_image": true,
       "card_show_vendor": false,
       "card_show_rating": false,

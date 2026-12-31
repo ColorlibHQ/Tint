@@ -30,8 +30,8 @@ and are not part of the theme.
 | **Shade map** — the whole range by depth and undertone | **Product page** — shades, ingredients, routine and refill |
 | <img src=".github/screenshots/routine.jpg" width="420" alt="Four evening steps on a dark background"> | <img src=".github/screenshots/collection-page.jpg" width="420" alt="Collection page where every card has its own strip of shades"> |
 | **Routine** — morning and evening, added to the cart together | **Collection** — shades on every card |
-| <img src=".github/screenshots/style-dew.jpg" width="420" alt="Homepage in the Dew style, ice blue with round corners"> | <img src=".github/screenshots/style-kohl.jpg" width="420" alt="Homepage in the Kohl style, plum black and peach"> |
-| **Dew** — ice blue, round corners | **Kohl** — plum black and peach |
+| <img src=".github/screenshots/style-dew.jpg" width="420" alt="Four morning steps in the Dew style, teal on ice blue with round corners"> | <img src=".github/screenshots/style-kohl.jpg" width="420" alt="Skin care collection in the Kohl style, plum black with a peach bar on top"> |
+| **Dew** — teal and ice blue, round corners | **Kohl** — plum black and peach |
 
 ## What you get
 
